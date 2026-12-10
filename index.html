@@ -119,6 +119,7 @@
       border-right: 1px solid #222e35;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
     .wa-side-header {
@@ -191,7 +192,7 @@
       gap: 8px;
       background: #202c33;
       border-radius: 20px;
-      padding: 7px 12px;
+      padding: 8px 14px;
     }
 
     .wa-search-box span {
@@ -211,27 +212,6 @@
 
     .wa-search-box input::placeholder {
       color: #8696a0;
-    }
-
-    .wa-quick-dial-btn {
-      border: none;
-      background: #00a884;
-      color: #111b21;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      display: none;
-    }
-
-    .wa-quick-dial-btn.visible {
-      display: inline-block;
-    }
-
-    .wa-quick-dial-btn:hover {
-      background: #06cf9c;
     }
 
     .wa-filters {
@@ -365,6 +345,11 @@
       overflow: hidden;
     }
 
+    .wa-avatar.person-icon {
+      background: #254d63;
+      color: #7dd3fc;
+    }
+
     .wa-chat-info {
       flex: 1;
       min-width: 0;
@@ -443,6 +428,119 @@
 
     .wa-row-mini-btn.rm:hover {
       color: #f87171;
+    }
+
+    /* ================= DRAWER OBROLAN BARU ALA WA ================= */
+    .wa-new-chat-drawer {
+      position: absolute;
+      inset: 0;
+      background: #111b21;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+    }
+
+    .wa-new-chat-drawer.open {
+      display: flex;
+    }
+
+    .wa-drawer-head {
+      padding: 16px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wa-drawer-head-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .wa-drawer-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #e9edef;
+    }
+
+    .wa-phone-ring-wrap {
+      padding: 4px 16px 12px;
+    }
+
+    .wa-phone-ring-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #111b21;
+      border: 2px solid #00a884;
+      border-radius: 24px;
+      padding: 9px 14px;
+    }
+
+    .wa-phone-ring-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e9edef;
+      font-size: 14.5px;
+      min-width: 0;
+    }
+
+    .wa-lookup-section {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 12px 16px;
+    }
+
+    .wa-lookup-label {
+      font-size: 12px;
+      color: #8696a0;
+      padding: 4px 8px 8px;
+    }
+
+    .wa-lookup-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+
+    .wa-lookup-card:hover {
+      background: #202c33;
+    }
+
+    .wa-lookup-number {
+      font-size: 16px;
+      font-weight: 500;
+      color: #e9edef;
+      margin-bottom: 3px;
+    }
+
+    .wa-lookup-status {
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wa-status-ok {
+      color: #00a884;
+      font-weight: 600;
+    }
+
+    .wa-status-no {
+      color: #f87171;
+      font-weight: 600;
+    }
+
+    .wa-status-self {
+      color: #7dd3fc;
+      font-weight: 600;
     }
 
     /* ================= AREA CHAT KANAN ================= */
@@ -872,30 +970,6 @@
       margin-bottom: 12px;
     }
 
-    .wa-mode-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .wa-mode-tab {
-      flex: 1;
-      padding: 7px 10px;
-      border-radius: 7px;
-      border: 1px solid #2f3e46;
-      background: #111b21;
-      color: #aebac1;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .wa-mode-tab.active {
-      background: #0b3d30;
-      color: #00a884;
-      border-color: #00a884;
-    }
-
     .wa-input-group {
       margin-bottom: 12px;
     }
@@ -1004,7 +1078,7 @@
         <h1 class="wa-side-title">WhatsApp</h1>
         <div class="wa-side-actions">
           <button type="button" class="wa-icon-ghost" id="btnMenuProfile" title="Atur Nomor & Nama Saya">&#8942;</button>
-          <button type="button" class="wa-plus-circle" id="btnAddChat" title="Chat Nomor Telepon Baru">+</button>
+          <button type="button" class="wa-plus-circle" id="btnOpenNewChat" title="Obrolan baru">+</button>
         </div>
       </div>
 
@@ -1012,7 +1086,6 @@
         <div class="wa-search-box">
           <span>&#128269;</span>
           <input type="text" id="searchBox" placeholder="Cari atau ketik nomor telepon" />
-          <button type="button" class="wa-quick-dial-btn" id="btnQuickDial">Chat Nomor</button>
         </div>
       </div>
 
@@ -1037,6 +1110,27 @@
       </div>
 
       <div class="wa-chat-list" id="roomList"></div>
+
+      <!-- DRAWER OBROLAN BARU + CEK TERDAFTAR VIA NOMOR -->
+      <div class="wa-new-chat-drawer" id="newChatDrawer">
+        <div class="wa-drawer-head">
+          <div class="wa-drawer-head-left">
+            <button type="button" class="wa-icon-ghost" id="btnCloseDrawer" title="Kembali">&larr;</button>
+            <div class="wa-drawer-title">Obrolan baru</div>
+          </div>
+          <button type="button" class="wa-icon-ghost" id="btnOpenGroupModal" title="Buat / Masuk Grup">&#9998;</button>
+        </div>
+
+        <div class="wa-phone-ring-wrap">
+          <div class="wa-phone-ring-box">
+            <span>&#128269;</span>
+            <input type="tel" id="lookupPhoneInput" placeholder="Ketik nomor telepon (mis. 081260692587)" autocomplete="off" />
+            <button type="button" class="wa-notif-close" id="btnClearLookup" title="Hapus">&times;</button>
+          </div>
+        </div>
+
+        <div class="wa-lookup-section" id="lookupResultBox"></div>
+      </div>
     </aside>
 
     <!-- AREA CHAT -->
@@ -1100,7 +1194,7 @@
       <h3>Nomor Telepon &amp; Profil Saya</h3>
       <form id="nameForm">
         <div class="wa-input-group">
-          <label for="phoneField">Nomor Telepon Saya (contoh: 081234567890 atau +62812...)</label>
+          <label for="phoneField">Nomor Telepon Saya (otomatis terdaftar di database)</label>
           <input type="tel" id="phoneField" placeholder="081234567890" required />
         </div>
         <div class="wa-input-group">
@@ -1115,31 +1209,11 @@
     </div>
   </div>
 
-  <!-- MODAL CHAT VIA NOMOR TELEPON / GRUP -->
-  <div class="wa-modal" id="chatModal">
+  <!-- MODAL GRUP / ROOM -->
+  <div class="wa-modal" id="groupModal">
     <div class="wa-dialog">
-      <h3>Mulai Obrolan Baru</h3>
-      <div class="wa-mode-tabs">
-        <button type="button" class="wa-mode-tab active" id="tabDmMode">Nomor Telepon</button>
-        <button type="button" class="wa-mode-tab" id="tabGroupMode">Grup / Room</button>
-      </div>
-
-      <form id="dmForm">
-        <div class="wa-input-group">
-          <label for="targetPhoneField">Nomor Telepon Tujuan (08... atau +62...)</label>
-          <input type="tel" id="targetPhoneField" placeholder="Contoh: 085212345678" required />
-        </div>
-        <div class="wa-input-group">
-          <label for="contactLabelField">Nama Kontak (Opsional)</label>
-          <input type="text" id="contactLabelField" placeholder="Contoh: Ridho" />
-        </div>
-        <div class="wa-dialog-actions">
-          <button type="button" class="wa-btn-dark" id="btnCloseChatModalDm">Batal</button>
-          <button type="submit" class="wa-send">Mulai Chat</button>
-        </div>
-      </form>
-
-      <form id="groupForm" style="display:none;">
+      <h3>Masuk / Buat Grup</h3>
+      <form id="groupForm">
         <div class="wa-input-group">
           <label for="groupCodeField">Kode Grup / Room</label>
           <input type="text" id="groupCodeField" placeholder="pc-a-ke-pc-b" required />
@@ -1149,7 +1223,7 @@
           <input type="text" id="groupTitleField" placeholder="Chat PC A ↔ PC B" />
         </div>
         <div class="wa-dialog-actions">
-          <button type="button" class="wa-btn-dark" id="btnCloseChatModalGroup">Batal</button>
+          <button type="button" class="wa-btn-dark" id="btnCloseGroupModal">Batal</button>
           <button type="submit" class="wa-send">Masuk Grup</button>
         </div>
       </form>
@@ -1166,6 +1240,7 @@
     import {
       getDatabase,
       ref,
+      set,
       push,
       remove,
       onValue,
@@ -1182,13 +1257,12 @@
       appId: "ISI_APP_ID_BOSKU"
     };
 
-    const KEY_CLIENT = "wa_dark_client_v3";
-    const KEY_NAME = "wa_dark_name_v3";
-    const KEY_PHONE = "wa_dark_phone_v3";
-    const KEY_CHATS = "wa_dark_chats_v3";
-    const KEY_CACHE = "wa_dark_cache_v3";
+    const KEY_CLIENT = "wa_dark_client_v4";
+    const KEY_NAME = "wa_dark_name_v4";
+    const KEY_PHONE = "wa_dark_phone_v4";
+    const KEY_CHATS = "wa_dark_chats_v4";
+    const KEY_CACHE = "wa_dark_cache_v4";
 
-    // Menyeragamkan nomor HP (08xxx -> 628xxx, +628xxx -> 628xxx)
     function normalizePhone(raw) {
       let digits = String(raw || "").replace(/\D+/g, "");
       if (!digits) return "";
@@ -1197,9 +1271,17 @@
       return digits;
     }
 
-    function formatPhoneDisplay(raw) {
+    function formatWaSpaced(raw) {
       const n = normalizePhone(raw);
-      return n ? `+${n}` : String(raw || "").trim();
+      if (!n) return String(raw || "").trim();
+      if (n.startsWith("62") && n.length >= 10) {
+        const rest = n.slice(2);
+        const p1 = rest.slice(0, 3);
+        const p2 = rest.slice(3, 7);
+        const p3 = rest.slice(7);
+        return `+62 ${[p1, p2, p3].filter(Boolean).join("-")}`;
+      }
+      return `+${n}`;
     }
 
     function buildPhoneDmId(phoneA, phoneB) {
@@ -1211,7 +1293,6 @@
 
     const DEFAULT_CHATS = [
       { id: "pc-a-ke-pc-b", title: "Chat PC A ↔ PC B", phone: "", subtitle: "Room Uji Coba", type: "group", color: "#008069", fav: true, unread: 2 },
-      { id: buildPhoneDmId("081234567890", "085298765432"), title: "+6285298765432", phone: "085298765432", subtitle: "+6285298765432", type: "dm", color: "#2563eb", fav: true, unread: 0 },
       { id: "grup-tim", title: "Grup Tim Kerja", phone: "", subtitle: "Grup", type: "group", color: "#7c3aed", fav: false, unread: 0 }
     ];
 
@@ -1360,6 +1441,7 @@
     let activeFilter = "all";
     let db = null;
     let roomRef = null;
+    let registeredUsers = {};
     let isConnected = false;
     let replyTarget = null;
     let pendingAttach = null;
@@ -1368,7 +1450,10 @@
     const railUnreadCount = document.getElementById("railUnreadCount");
     const roomListEl = document.getElementById("roomList");
     const searchBoxEl = document.getElementById("searchBox");
-    const btnQuickDialEl = document.getElementById("btnQuickDial");
+    const newChatDrawerEl = document.getElementById("newChatDrawer");
+    const lookupPhoneInputEl = document.getElementById("lookupPhoneInput");
+    const lookupResultBoxEl = document.getElementById("lookupResultBox");
+
     const peerAvatarEl = document.getElementById("peerAvatar");
     const peerTitleEl = document.getElementById("peerTitle");
     const peerSubEl = document.getElementById("peerSub");
@@ -1400,13 +1485,8 @@
     const nameFieldEl = document.getElementById("nameField");
     const btnCloseNameModalEl = document.getElementById("btnCloseNameModal");
 
-    const chatModalEl = document.getElementById("chatModal");
-    const tabDmModeEl = document.getElementById("tabDmMode");
-    const tabGroupModeEl = document.getElementById("tabGroupMode");
-    const dmFormEl = document.getElementById("dmForm");
+    const groupModalEl = document.getElementById("groupModal");
     const groupFormEl = document.getElementById("groupForm");
-    const targetPhoneFieldEl = document.getElementById("targetPhoneField");
-    const contactLabelFieldEl = document.getElementById("contactLabelField");
     const groupCodeFieldEl = document.getElementById("groupCodeField");
     const groupTitleFieldEl = document.getElementById("groupTitleField");
 
@@ -1425,16 +1505,28 @@
 
     function syncHeaders() {
       railAvatar.textContent = initials(myName);
-      btnChangeNameEl.textContent = `+${myPhone} • ${myName}`;
+      btnChangeNameEl.textContent = `${formatWaSpaced(myPhone)} • ${myName}`;
 
       const c = activeChat();
       peerTitleEl.textContent = c.title;
       peerAvatarEl.textContent = initials(c.title);
       peerAvatarEl.style.background = c.color || "#008069";
-      const modeLabel = c.type === "dm" ? (c.phone ? `+${normalizePhone(c.phone)}` : "Chat Nomor") : "Grup";
+      const modeLabel = c.type === "dm" ? (c.phone ? formatWaSpaced(c.phone) : "Chat Nomor") : "Grup";
       peerSubEl.textContent = isConnected
-        ? `${modeLabel} • ${c.id} • No saya +${myPhone}`
+        ? `${modeLabel} • ${c.id} • No saya ${formatWaSpaced(myPhone)}`
         : `Menghubungkan ke ${c.id}...`;
+    }
+
+    async function registerCurrentUserInDb() {
+      if (!db || !myPhone) return;
+      try {
+        await set(ref(db, `users/${myPhone}`), {
+          phone: myPhone,
+          name: myName,
+          clientId,
+          updatedAt: Date.now()
+        });
+      } catch (_) {}
     }
 
     function summarize(item) {
@@ -1445,12 +1537,15 @@
       return "";
     }
 
-    function openPhoneChat(rawPhone, customLabel = "") {
+    function openPhoneChat(rawPhone) {
       const normTarget = normalizePhone(rawPhone);
       if (!normTarget) return;
       const dmId = buildPhoneDmId(myPhone, normTarget);
-      const displayPhone = `+${normTarget}`;
-      const title = (customLabel || "").trim() || displayPhone;
+      const userRecord = registeredUsers[normTarget];
+      const displayPhone = formatWaSpaced(normTarget);
+      const title = normTarget === myPhone
+        ? `${displayPhone} (Anda)`
+        : (userRecord?.name ? `${userRecord.name} • ${displayPhone}` : displayPhone);
 
       const existing = chats.find(c => c.id === dmId);
       if (!existing) {
@@ -1458,7 +1553,7 @@
           id: dmId,
           title,
           phone: normTarget,
-          subtitle: displayPhone,
+          subtitle: userRecord ? "Terdaftar di WA" : "Belum terdaftar di WA",
           type: "dm",
           color: "#008069",
           fav: false,
@@ -1466,16 +1561,78 @@
         });
       } else {
         existing.phone = normTarget;
-        existing.subtitle = displayPhone;
-        if ((customLabel || "").trim()) existing.title = customLabel.trim();
+        existing.title = title;
+        existing.subtitle = userRecord ? "Terdaftar di WA" : "Belum terdaftar di WA";
       }
       saveChats();
 
       activeRoomId = dmId;
+      newChatDrawerEl.classList.remove("open");
       clearReply();
       syncHeaders();
       renderChats();
       subscribeRoom();
+    }
+
+    function renderLookupResults() {
+      const raw = lookupPhoneInputEl.value.trim();
+      const digits = raw.replace(/\D+/g, "");
+      lookupResultBoxEl.innerHTML = "";
+
+      if (!digits) {
+        const allRegistered = Object.values(registeredUsers || {});
+        const label = document.createElement("div");
+        label.className = "wa-lookup-label";
+        label.textContent = allRegistered.length
+          ? "Nomor terdaftar di aplikasi"
+          : "Ketik nomor telepon untuk memeriksa status terdaftar";
+        lookupResultBoxEl.appendChild(label);
+
+        allRegistered.forEach(u => {
+          const isSelf = u.phone === myPhone;
+          const card = document.createElement("div");
+          card.className = "wa-lookup-card";
+          card.innerHTML = `
+            <div class="wa-avatar person-icon">&#128100;</div>
+            <div>
+              <div class="wa-lookup-number">${esc(formatWaSpaced(u.phone))}${isSelf ? " (Anda)" : ""}</div>
+              <div class="wa-lookup-status wa-status-ok">&#10003; Terdaftar di WA${u.name ? ` &bull; ${esc(u.name)}` : ""}</div>
+            </div>
+          `;
+          card.addEventListener("click", () => openPhoneChat(u.phone));
+          lookupResultBoxEl.appendChild(card);
+        });
+        return;
+      }
+
+      const normTarget = normalizePhone(raw);
+      const isSelf = normTarget === myPhone;
+      const foundUser = registeredUsers[normTarget] || (isSelf ? { phone: myPhone, name: myName } : null);
+
+      const label = document.createElement("div");
+      label.className = "wa-lookup-label";
+      label.textContent = "Hasil pencarian nomor";
+      lookupResultBoxEl.appendChild(label);
+
+      const card = document.createElement("div");
+      card.className = "wa-lookup-card";
+
+      let statusHtml = `<span class="wa-status-no">&#9888; Belum terdaftar di WA (klik untuk mulai chat)</span>`;
+      if (isSelf) {
+        statusHtml = `<span class="wa-status-self">&#10003; Terdaftar di WA (Anda)</span>`;
+      } else if (foundUser) {
+        statusHtml = `<span class="wa-status-ok">&#10003; Terdaftar di WA${foundUser.name ? ` &bull; ${esc(foundUser.name)}` : ""}</span>`;
+      }
+
+      card.innerHTML = `
+        <div class="wa-avatar person-icon">&#128100;</div>
+        <div>
+          <div class="wa-lookup-number">${esc(formatWaSpaced(normTarget || raw))}${isSelf ? " (Anda)" : ""}</div>
+          <div class="wa-lookup-status">${statusHtml}</div>
+        </div>
+      `;
+      card.addEventListener("click", () => openPhoneChat(normTarget || raw));
+      lookupResultBoxEl.appendChild(card);
     }
 
     function renderChats() {
@@ -1483,8 +1640,6 @@
       const rawQuery = searchBoxEl.value.trim();
       const q = rawQuery.toLowerCase();
       const qDigits = normalizePhone(rawQuery) || rawQuery.replace(/\D+/g, "");
-      btnQuickDialEl.classList.toggle("visible", qDigits.length >= 6);
-
       roomListEl.innerHTML = "";
 
       chats
@@ -1570,7 +1725,7 @@
     function setReply(item) {
       replyTarget = {
         id: item.id,
-        senderName: item.senderName || (item.senderPhone ? `+${item.senderPhone}` : "Pengguna"),
+        senderName: item.senderName || (item.senderPhone ? formatWaSpaced(item.senderPhone) : "Pengguna"),
         preview: summarize(item)
       };
       replyAuthorLabelEl.textContent = `Membalas ${replyTarget.senderName}`;
@@ -1623,7 +1778,7 @@
         const isOut = item.senderPhone
           ? normalizePhone(item.senderPhone) === myPhone
           : (item.senderId ? item.senderId === clientId : item.senderName === myName);
-        const sender = item.senderName || (item.senderPhone ? `+${normalizePhone(item.senderPhone)}` : "Pengguna");
+        const sender = item.senderName || (item.senderPhone ? formatWaSpaced(item.senderPhone) : "Pengguna");
 
         const row = document.createElement("div");
         row.className = `wa-msg-row ${isOut ? "outgoing" : "incoming"}`;
@@ -1739,12 +1894,22 @@
       });
     }
 
+    function subscribeUsers() {
+      if (!db) return;
+      onValue(ref(db, "users"), (snap) => {
+        registeredUsers = snap.val() || {};
+        renderLookupResults();
+      });
+    }
+
     function initFirebase() {
       try {
         const app = initializeApp(firebaseConfig);
         db = getDatabase(app);
         isConnected = true;
         syncHeaders();
+        registerCurrentUserInDb();
+        subscribeUsers();
         subscribeRoom();
       } catch (err) {
         isConnected = false;
@@ -1754,26 +1919,42 @@
       }
     }
 
-    // Pencarian & chat langsung lewat nomor telepon
+    // Drawer Obrolan Baru + Cek Terdaftar
+    function openNewChatDrawer(prefill = "") {
+      newChatDrawerEl.classList.add("open");
+      lookupPhoneInputEl.value = prefill;
+      renderLookupResults();
+      lookupPhoneInputEl.focus();
+    }
+
+    document.getElementById("btnOpenNewChat").addEventListener("click", () => openNewChatDrawer(""));
+    document.getElementById("pillQuickAdd").addEventListener("click", () => openNewChatDrawer(""));
+    document.getElementById("btnCloseDrawer").addEventListener("click", () => newChatDrawerEl.classList.remove("open"));
+    document.getElementById("btnClearLookup").addEventListener("click", () => {
+      lookupPhoneInputEl.value = "";
+      renderLookupResults();
+      lookupPhoneInputEl.focus();
+    });
+
+    lookupPhoneInputEl.addEventListener("input", renderLookupResults);
+    lookupPhoneInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && lookupPhoneInputEl.value.trim()) {
+        e.preventDefault();
+        openPhoneChat(lookupPhoneInputEl.value.trim());
+      }
+    });
+
+    // Pencarian di daftar utama juga bisa langsung membuka drawer cek nomor
     searchBoxEl.addEventListener("input", renderChats);
     searchBoxEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         const raw = searchBoxEl.value.trim();
-        const digits = normalizePhone(raw) || raw.replace(/\D+/g, "");
-        if (digits.length >= 6) {
+        const digits = raw.replace(/\D+/g, "");
+        if (digits.length >= 5) {
           e.preventDefault();
-          openPhoneChat(raw);
-          searchBoxEl.value = "";
-          renderChats();
+          openNewChatDrawer(raw);
         }
       }
-    });
-    btnQuickDialEl.addEventListener("click", () => {
-      const raw = searchBoxEl.value.trim();
-      if (!raw) return;
-      openPhoneChat(raw);
-      searchBoxEl.value = "";
-      renderChats();
     });
 
     // Filter pills
@@ -1814,7 +1995,7 @@
     nameModalEl.addEventListener("click", (e) => {
       if (e.target === nameModalEl) nameModalEl.classList.remove("open");
     });
-    nameFormEl.addEventListener("submit", (e) => {
+    nameFormEl.addEventListener("submit", async (e) => {
       e.preventDefault();
       const normP = normalizePhone(phoneFieldEl.value);
       const v = nameFieldEl.value.trim();
@@ -1825,52 +2006,23 @@
       localStorage.setItem(KEY_NAME, myName);
       nameModalEl.classList.remove("open");
       syncHeaders();
+      await registerCurrentUserInDb();
+      renderLookupResults();
       renderMessages(loadCache()[activeRoomId] || []);
       renderChats();
     });
 
-    // Modal Chat Nomor Telepon / Grup
-    function setChatModalMode(mode) {
-      const isDm = mode === "dm";
-      tabDmModeEl.classList.toggle("active", isDm);
-      tabGroupModeEl.classList.toggle("active", !isDm);
-      dmFormEl.style.display = isDm ? "block" : "none";
-      groupFormEl.style.display = isDm ? "none" : "block";
-      if (isDm) targetPhoneFieldEl.focus();
-      else groupCodeFieldEl.focus();
-    }
-
-    function openChatModal(mode = "dm") {
-      targetPhoneFieldEl.value = "";
-      contactLabelFieldEl.value = "";
+    // Modal Grup / Room
+    document.getElementById("btnOpenGroupModal").addEventListener("click", () => {
       groupCodeFieldEl.value = activeRoomId;
       groupTitleFieldEl.value = "";
-      chatModalEl.classList.add("open");
-      setChatModalMode(mode);
-    }
-
-    document.getElementById("btnAddChat").addEventListener("click", () => openChatModal("dm"));
-    document.getElementById("pillQuickAdd").addEventListener("click", () => openChatModal("dm"));
-    tabDmModeEl.addEventListener("click", () => setChatModalMode("dm"));
-    tabGroupModeEl.addEventListener("click", () => setChatModalMode("group"));
-
-    function closeChatModal() {
-      chatModalEl.classList.remove("open");
-    }
-    document.getElementById("btnCloseChatModalDm").addEventListener("click", closeChatModal);
-    document.getElementById("btnCloseChatModalGroup").addEventListener("click", closeChatModal);
-    chatModalEl.addEventListener("click", (e) => {
-      if (e.target === chatModalEl) closeChatModal();
+      groupModalEl.classList.add("open");
+      groupCodeFieldEl.focus();
     });
-
-    dmFormEl.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const normTarget = normalizePhone(targetPhoneFieldEl.value);
-      if (!normTarget) return;
-      openPhoneChat(normTarget, contactLabelFieldEl.value.trim());
-      closeChatModal();
+    document.getElementById("btnCloseGroupModal").addEventListener("click", () => groupModalEl.classList.remove("open"));
+    groupModalEl.addEventListener("click", (e) => {
+      if (e.target === groupModalEl) groupModalEl.classList.remove("open");
     });
-
     groupFormEl.addEventListener("submit", (e) => {
       e.preventDefault();
       const code = slugify(groupCodeFieldEl.value);
@@ -1894,8 +2046,9 @@
       saveChats();
 
       activeRoomId = code;
+      newChatDrawerEl.classList.remove("open");
       clearReply();
-      closeChatModal();
+      groupModalEl.classList.remove("open");
       syncHeaders();
       renderChats();
       subscribeRoom();
@@ -1983,6 +2136,7 @@
     updateUnreadBadge();
     syncHeaders();
     renderChats();
+    renderLookupResults();
     renderMessages(loadCache()[activeRoomId] || []);
     initFirebase();
   </script>
